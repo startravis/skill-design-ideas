@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { Plus, Trash2, Zap, Eye, ChevronDown, ChevronUp, Pencil, Check, X, Crown, Timer, Swords } from "lucide-react"
+import { Plus, Trash2, Zap, Eye, ChevronDown, ChevronUp, Pencil, Check, X, Crown, Timer, Swords, Shield, Heart, Clock } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSound } from "@/hooks/use-sound"
 
@@ -30,6 +30,9 @@ export interface Ability {
   category: AbilityCategory
   rank: AbilityRank
   damage?: string
+  defense?: string
+  healing?: string
+  cooldown?: string
 }
 
 interface AbilitiesPanelProps {
@@ -45,6 +48,9 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
   const [newCategory, setNewCategory] = useState<AbilityCategory>("nenhuma")
   const [newRank, setNewRank] = useState<AbilityRank>("F")
   const [newDamage, setNewDamage] = useState("")
+  const [newDefense, setNewDefense] = useState("")
+  const [newHealing, setNewHealing] = useState("")
+  const [newCooldown, setNewCooldown] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editName, setEditName] = useState("")
   const [editDesc, setEditDesc] = useState("")
@@ -52,6 +58,9 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
   const [editCategory, setEditCategory] = useState<AbilityCategory>("nenhuma")
   const [editRank, setEditRank] = useState<AbilityRank>("F")
   const [editDamage, setEditDamage] = useState("")
+  const [editDefense, setEditDefense] = useState("")
+  const [editHealing, setEditHealing] = useState("")
+  const [editCooldown, setEditCooldown] = useState("")
   const [showForm, setShowForm] = useState(false)
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null)
   const [rankUpId, setRankUpId] = useState<string | null>(null)
@@ -67,6 +76,9 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
       category: newCategory,
       rank: newRank,
       damage: newDamage.trim() || undefined,
+      defense: newDefense.trim() || undefined,
+      healing: newHealing.trim() || undefined,
+      cooldown: newCooldown.trim() || undefined,
     }
     onAbilitiesChange([...abilities, ability])
     play("abilityAdd")
@@ -78,8 +90,11 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
     setNewCategory("nenhuma")
     setNewRank("F")
     setNewDamage("")
+    setNewDefense("")
+    setNewHealing("")
+    setNewCooldown("")
     setShowForm(false)
-  }, [newName, newDesc, newType, newCategory, newRank, newDamage, abilities, onAbilitiesChange, play])
+  }, [newName, newDesc, newType, newCategory, newRank, newDamage, newDefense, newHealing, newCooldown, abilities, onAbilitiesChange, play])
 
   const removeAbility = useCallback((id: string) => {
     play("abilityRemove")
@@ -121,6 +136,9 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
     setEditCategory(ability.category ?? "nenhuma")
     setEditRank(ability.rank ?? "F")
     setEditDamage(ability.damage ?? "")
+    setEditDefense(ability.defense ?? "")
+    setEditHealing(ability.healing ?? "")
+    setEditCooldown(ability.cooldown ?? "")
   }, [play])
 
   const saveEdit = useCallback(() => {
@@ -129,12 +147,12 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
     onAbilitiesChange(
       abilities.map((a) =>
         a.id === editingId
-          ? { ...a, name: editName.trim(), description: editDesc.trim(), type: editType, category: editCategory, rank: editRank, damage: editDamage.trim() || undefined }
+          ? { ...a, name: editName.trim(), description: editDesc.trim(), type: editType, category: editCategory, rank: editRank, damage: editDamage.trim() || undefined, defense: editDefense.trim() || undefined, healing: editHealing.trim() || undefined, cooldown: editCooldown.trim() || undefined }
           : a
       )
     )
     setEditingId(null)
-  }, [editingId, editName, editDesc, editType, editCategory, editRank, editDamage, abilities, onAbilitiesChange, play])
+  }, [editingId, editName, editDesc, editType, editCategory, editRank, editDamage, editDefense, editHealing, editCooldown, abilities, onAbilitiesChange, play])
 
   const cancelEdit = useCallback(() => {
     play("click")
@@ -199,8 +217,30 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                 type="text"
                 value={editDamage}
                 onChange={(e) => setEditDamage(e.target.value)}
-                placeholder="Dano (ex: 2d6+4)"
+                placeholder="Dano"
                 className="flex-1 rounded-lg border border-red-500/20 bg-secondary/50 px-2 py-1 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40"
+              />
+            </div>
+            {/* Defense input */}
+            <div className="flex items-center gap-2">
+              <Shield className="h-3.5 w-3.5 text-blue-400" />
+              <input
+                type="text"
+                value={editDefense}
+                onChange={(e) => setEditDefense(e.target.value)}
+                placeholder="Defesa"
+                className="flex-1 rounded-lg border border-blue-500/20 bg-secondary/50 px-2 py-1 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40"
+              />
+            </div>
+            {/* Healing input */}
+            <div className="flex items-center gap-2">
+              <Heart className="h-3.5 w-3.5 text-emerald-400" />
+              <input
+                type="text"
+                value={editHealing}
+                onChange={(e) => setEditHealing(e.target.value)}
+                placeholder="Cura"
+                className="flex-1 rounded-lg border border-emerald-500/20 bg-secondary/50 px-2 py-1 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40"
               />
             </div>
             {/* Type selector */}
@@ -274,6 +314,17 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                 <Zap className="h-3 w-3" />
                 Outra
               </button>
+            </div>
+            {/* Cooldown input */}
+            <div className="flex items-center gap-2">
+              <Clock className="h-3.5 w-3.5 text-amber-400" />
+              <input
+                type="text"
+                value={editCooldown}
+                onChange={(e) => setEditCooldown(e.target.value)}
+                placeholder="Cooldown (ex: 2 turnos)"
+                className="flex-1 rounded-lg border border-amber-500/20 bg-secondary/50 px-2 py-1 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40"
+              />
             </div>
             {/* Rank selector in edit mode */}
             <div className="flex flex-wrap items-center gap-1">
@@ -350,6 +401,27 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                   <span className="flex items-center gap-0.5 rounded-md border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 text-[10px] font-bold text-red-400">
                     <Swords className="h-2.5 w-2.5" />
                     {ability.damage}
+                  </span>
+                )}
+                {/* Defense badge */}
+                {ability.defense && (
+                  <span className="flex items-center gap-0.5 rounded-md border border-blue-500/20 bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-bold text-blue-400">
+                    <Shield className="h-2.5 w-2.5" />
+                    {ability.defense}
+                  </span>
+                )}
+                {/* Healing badge */}
+                {ability.healing && (
+                  <span className="flex items-center gap-0.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
+                    <Heart className="h-2.5 w-2.5" />
+                    {ability.healing}
+                  </span>
+                )}
+                {/* Cooldown badge */}
+                {ability.cooldown && (
+                  <span className="flex items-center gap-0.5 rounded-md border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">
+                    <Clock className="h-2.5 w-2.5" />
+                    {ability.cooldown}
                   </span>
                 )}
               </div>
@@ -565,6 +637,17 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                 Outra
               </button>
             </div>
+            {/* Cooldown input */}
+            <div className="flex items-center gap-2">
+              <Clock className="h-3.5 w-3.5 text-amber-400" />
+              <input
+                type="text"
+                value={newCooldown}
+                onChange={(e) => setNewCooldown(e.target.value)}
+                placeholder="Cooldown (ex: 2 turnos)"
+                className="flex-1 rounded-lg border border-amber-500/20 bg-secondary/50 px-2 py-1.5 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40 focus:ring-1 focus:ring-amber-500/30"
+              />
+            </div>
             {/* Damage input */}
             <div className="flex items-center gap-2">
               <Swords className="h-3.5 w-3.5 text-red-400" />
@@ -572,8 +655,30 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                 type="text"
                 value={newDamage}
                 onChange={(e) => setNewDamage(e.target.value)}
-                placeholder="Dano (ex: 2d6+4, opcional)"
+                placeholder="Dano"
                 className="flex-1 rounded-lg border border-red-500/20 bg-secondary/50 px-2 py-1.5 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40 focus:ring-1 focus:ring-red-500/30"
+              />
+            </div>
+            {/* Defense input */}
+            <div className="flex items-center gap-2">
+              <Shield className="h-3.5 w-3.5 text-blue-400" />
+              <input
+                type="text"
+                value={newDefense}
+                onChange={(e) => setNewDefense(e.target.value)}
+                placeholder="Defesa"
+                className="flex-1 rounded-lg border border-blue-500/20 bg-secondary/50 px-2 py-1.5 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40 focus:ring-1 focus:ring-blue-500/30"
+              />
+            </div>
+            {/* Healing input */}
+            <div className="flex items-center gap-2">
+              <Heart className="h-3.5 w-3.5 text-emerald-400" />
+              <input
+                type="text"
+                value={newHealing}
+                onChange={(e) => setNewHealing(e.target.value)}
+                placeholder="Cura"
+                className="flex-1 rounded-lg border border-emerald-500/20 bg-secondary/50 px-2 py-1.5 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40 focus:ring-1 focus:ring-emerald-500/30"
               />
             </div>
             {/* Rank selector */}
@@ -603,7 +708,7 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
               <div className="ml-auto flex gap-1.5">
                 <button
                   type="button"
-                  onClick={() => { play("click"); setShowForm(false); setNewName(""); setNewDesc(""); setNewCategory("nenhuma"); setNewDamage("") }}
+                  onClick={() => { play("click"); setShowForm(false); setNewName(""); setNewDesc(""); setNewCategory("nenhuma"); setNewDamage(""); setNewDefense(""); setNewHealing(""); setNewCooldown("") }}
                   className="rounded-lg border border-border/30 bg-secondary/30 px-3 py-1.5 text-xs font-bold text-muted-foreground transition-all hover:bg-secondary/50"
                 >
                   Cancelar
