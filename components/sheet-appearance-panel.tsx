@@ -1,9 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { Palette, ChevronDown, ChevronUp, Paintbrush, Layers, Sparkles, CircleDot } from "lucide-react"
+import { Palette, ChevronDown, ChevronUp, Paintbrush, Layers, Sparkles, CircleDot, Flame, Skull, Droplets, Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useSound } from "@/hooks/use-sound"
+
+export type EnergyPreset = "none" | "demonic" | "cursed" | "mana" | "ether"
 
 export interface SheetAppearance {
   accentColor: string
@@ -11,7 +13,7 @@ export interface SheetAppearance {
   borderRadius: "sharp" | "rounded" | "pill"
   cornerGlow: string
   headerStyle: "default" | "gradient" | "bordered" | "floating"
-  barStyle: "default" | "rounded" | "thin" | "thick"
+  energyPreset: EnergyPreset
 }
 
 export const defaultAppearance: SheetAppearance = {
@@ -20,8 +22,75 @@ export const defaultAppearance: SheetAppearance = {
   borderRadius: "rounded",
   cornerGlow: "rose",
   headerStyle: "default",
-  barStyle: "default",
+  energyPreset: "none",
 }
+
+const ENERGY_PRESETS: {
+  value: EnergyPreset
+  label: string
+  subtitle: string
+  icon: React.ReactNode
+  borderColor: string
+  bgColor: string
+  textColor: string
+  glowColor: string
+  iconBg: string
+  previewGradient: string
+  appliedSettings: Partial<SheetAppearance>
+}[] = [
+  {
+    value: "demonic",
+    label: "Energia Demoniaca",
+    subtitle: "Chamas infernais e poder sombrio",
+    icon: <Flame className="h-5 w-5" />,
+    borderColor: "border-red-600/40",
+    bgColor: "bg-red-950/30",
+    textColor: "text-red-400",
+    glowColor: "shadow-red-600/20",
+    iconBg: "bg-red-600/20",
+    previewGradient: "from-red-600/20 via-orange-600/10 to-red-900/20",
+    appliedSettings: { accentColor: "red", cornerGlow: "rose", cardStyle: "neon" },
+  },
+  {
+    value: "cursed",
+    label: "Energia Amaldicoada",
+    subtitle: "Maldicoes ancestrais e trevas",
+    icon: <Skull className="h-5 w-5" />,
+    borderColor: "border-violet-600/40",
+    bgColor: "bg-violet-950/30",
+    textColor: "text-violet-400",
+    glowColor: "shadow-violet-600/20",
+    iconBg: "bg-violet-600/20",
+    previewGradient: "from-violet-600/20 via-purple-600/10 to-fuchsia-900/20",
+    appliedSettings: { accentColor: "violet", cornerGlow: "fuchsia", cardStyle: "glass" },
+  },
+  {
+    value: "mana",
+    label: "Mana",
+    subtitle: "Fluxo arcano e sabedoria mistica",
+    icon: <Droplets className="h-5 w-5" />,
+    borderColor: "border-blue-500/40",
+    bgColor: "bg-blue-950/30",
+    textColor: "text-blue-400",
+    glowColor: "shadow-blue-500/20",
+    iconBg: "bg-blue-500/20",
+    previewGradient: "from-blue-500/20 via-cyan-500/10 to-blue-900/20",
+    appliedSettings: { accentColor: "blue", cornerGlow: "cyan", cardStyle: "default" },
+  },
+  {
+    value: "ether",
+    label: "Ether",
+    subtitle: "Magia divina e luz celestial",
+    icon: <Sun className="h-5 w-5" />,
+    borderColor: "border-amber-400/40",
+    bgColor: "bg-amber-950/20",
+    textColor: "text-amber-300",
+    glowColor: "shadow-amber-400/20",
+    iconBg: "bg-amber-400/20",
+    previewGradient: "from-amber-400/20 via-yellow-300/10 to-amber-900/15",
+    appliedSettings: { accentColor: "amber", cornerGlow: "amber", cardStyle: "glass" },
+  },
+]
 
 const ACCENT_COLORS = [
   { value: "rose", label: "Rosa", swatch: "bg-rose-500" },
@@ -71,12 +140,7 @@ const HEADER_STYLES: { value: SheetAppearance["headerStyle"]; label: string }[] 
   { value: "floating", label: "Flutuante" },
 ]
 
-const BAR_STYLES: { value: SheetAppearance["barStyle"]; label: string }[] = [
-  { value: "default", label: "Padrao" },
-  { value: "rounded", label: "Arredondado" },
-  { value: "thin", label: "Fino" },
-  { value: "thick", label: "Grosso" },
-]
+
 
 interface SheetAppearancePanelProps {
   appearance: SheetAppearance
@@ -267,31 +331,91 @@ export function SheetAppearancePanel({ appearance, onAppearanceChange }: SheetAp
             </div>
           </div>
 
-          {/* Bar Style */}
+          {/* Energy Presets */}
           <div>
-            <div className="mb-2 flex items-center gap-2">
-              <Paintbrush className="h-3.5 w-3.5 text-pink-400" />
+            <div className="mb-3 flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-pink-400" />
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
-                Estilo das Barras
+                Tipo de Energia
               </span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {BAR_STYLES.map((bs) => (
-                <button
-                  key={bs.value}
-                  type="button"
-                  onClick={() => update({ barStyle: bs.value })}
-                  className={cn(
-                    "rounded-lg border px-3 py-1.5 text-xs font-bold transition-all active:scale-95",
-                    appearance.barStyle === bs.value
-                      ? "border-pink-500/40 bg-pink-500/15 text-pink-300"
-                      : "border-border/30 bg-secondary/20 text-muted-foreground hover:bg-secondary/40"
-                  )}
-                >
-                  {bs.label}
-                </button>
-              ))}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {ENERGY_PRESETS.map((preset) => {
+                const isActive = appearance.energyPreset === preset.value
+                return (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    onClick={() => {
+                      play("click")
+                      onAppearanceChange({
+                        ...appearance,
+                        ...preset.appliedSettings,
+                        energyPreset: preset.value,
+                      })
+                    }}
+                    className={cn(
+                      "group relative flex items-start gap-3 overflow-hidden rounded-xl border p-3 text-left transition-all active:scale-[0.98]",
+                      isActive
+                        ? cn(preset.borderColor, preset.bgColor, "shadow-lg", preset.glowColor, "ring-1 ring-inset", preset.borderColor)
+                        : "border-border/30 bg-secondary/20 hover:bg-secondary/40"
+                    )}
+                  >
+                    {/* Background gradient */}
+                    <div className={cn(
+                      "pointer-events-none absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-300",
+                      preset.previewGradient,
+                      isActive && "opacity-100"
+                    )} />
+
+                    {/* Icon */}
+                    <div className={cn(
+                      "relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all",
+                      isActive ? cn(preset.iconBg, preset.textColor) : "bg-secondary/40 text-muted-foreground"
+                    )}>
+                      {preset.icon}
+                    </div>
+
+                    {/* Text */}
+                    <div className="relative z-10 flex flex-col gap-0.5">
+                      <span className={cn(
+                        "text-xs font-bold transition-colors",
+                        isActive ? preset.textColor : "text-muted-foreground"
+                      )}>
+                        {preset.label}
+                      </span>
+                      <span className="text-[10px] leading-tight text-muted-foreground/50">
+                        {preset.subtitle}
+                      </span>
+                    </div>
+
+                    {/* Active indicator dot */}
+                    {isActive && (
+                      <div className={cn(
+                        "absolute right-2 top-2 h-2 w-2 rounded-full",
+                        preset.value === "demonic" && "bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.6)]",
+                        preset.value === "cursed" && "bg-violet-500 shadow-[0_0_6px_rgba(139,92,246,0.6)]",
+                        preset.value === "mana" && "bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.6)]",
+                        preset.value === "ether" && "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]",
+                      )} />
+                    )}
+                  </button>
+                )
+              })}
             </div>
+            {/* Clear preset button */}
+            {appearance.energyPreset !== "none" && (
+              <button
+                type="button"
+                onClick={() => {
+                  play("click")
+                  onAppearanceChange({ ...appearance, energyPreset: "none" })
+                }}
+                className="mt-2 w-full rounded-lg border border-dashed border-border/30 py-1.5 text-[10px] font-bold text-muted-foreground/50 transition-all hover:border-border/50 hover:text-muted-foreground/70"
+              >
+                Remover Tipo de Energia
+              </button>
+            )}
           </div>
 
           {/* Reset */}
@@ -444,19 +568,33 @@ export function getAvatarBorderColor(accent: string): string {
   return map[accent] || map.rose
 }
 
-export function getBarRadiusClass(barStyle: SheetAppearance["barStyle"]): string {
-  switch (barStyle) {
-    case "rounded": return "rounded-full"
-    case "thin": return "rounded-sm"
-    case "thick": return "rounded-lg"
-    default: return "rounded-full"
-  }
-}
-
-export function getBarHeightClass(barStyle: SheetAppearance["barStyle"]): string {
-  switch (barStyle) {
-    case "thin": return "h-1.5"
-    case "thick": return "h-5"
-    default: return "h-3"
+export function getEnergyPresetClasses(preset: EnergyPreset): { borderClass: string; glowClass: string; overlayClass: string } {
+  switch (preset) {
+    case "demonic":
+      return {
+        borderClass: "border-red-600/20",
+        glowClass: "shadow-red-600/10",
+        overlayClass: "from-red-600/5 via-transparent to-orange-600/5",
+      }
+    case "cursed":
+      return {
+        borderClass: "border-violet-600/20",
+        glowClass: "shadow-violet-600/10",
+        overlayClass: "from-violet-600/5 via-transparent to-fuchsia-600/5",
+      }
+    case "mana":
+      return {
+        borderClass: "border-blue-500/20",
+        glowClass: "shadow-blue-500/10",
+        overlayClass: "from-blue-500/5 via-transparent to-cyan-500/5",
+      }
+    case "ether":
+      return {
+        borderClass: "border-amber-400/20",
+        glowClass: "shadow-amber-400/10",
+        overlayClass: "from-amber-400/5 via-transparent to-yellow-300/5",
+      }
+    default:
+      return { borderClass: "", glowClass: "", overlayClass: "" }
   }
 }

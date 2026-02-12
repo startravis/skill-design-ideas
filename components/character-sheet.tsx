@@ -10,7 +10,7 @@ import { InventoryPanel, type InventoryItem } from "./inventory-panel"
 import { NotesPanel } from "./notes-panel"
 import { ClassEffectBadge, type ClassEffect } from "./class-effect-badge"
 import { AvatarEditor } from "./avatar-editor"
-import { SheetAppearancePanel, type SheetAppearance, defaultAppearance, getCardClasses, getNeonBorderColor, getCornerGlowClasses, getHeaderClasses, getAvatarBorderColor } from "./sheet-appearance-panel"
+import { SheetAppearancePanel, type SheetAppearance, defaultAppearance, getCardClasses, getNeonBorderColor, getCornerGlowClasses, getHeaderClasses, getAvatarBorderColor, getEnergyPresetClasses } from "./sheet-appearance-panel"
 import { RotateCcw, Sparkles, Camera, UserCircle2, Dna, Save, ChevronDown, ChevronUp, Trash2, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -382,10 +382,23 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
           "relative p-4 transition-all duration-500 md:p-6",
           getCardClasses(appearance),
           appearance.cardStyle === "neon" && getNeonBorderColor(appearance.accentColor),
+          appearance.energyPreset && appearance.energyPreset !== "none" && getEnergyPresetClasses(appearance.energyPreset).borderClass,
           isResetting && "scale-[0.98] opacity-80"
         )}
-        style={{ animation: `slide-in 0.6s ease-out ${initialDelay}ms both` }}
+        style={{
+          animation: appearance.energyPreset && appearance.energyPreset !== "none"
+            ? `slide-in 0.6s ease-out ${initialDelay}ms both, energy-${appearance.energyPreset}-pulse 4s ease-in-out infinite`
+            : `slide-in 0.6s ease-out ${initialDelay}ms both`,
+        }}
       >
+        {/* Energy preset overlay */}
+        {appearance.energyPreset && appearance.energyPreset !== "none" && (
+          <div className={cn(
+            "pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-br opacity-100",
+            getEnergyPresetClasses(appearance.energyPreset).overlayClass
+          )} />
+        )}
+
         {/* Decorative corner glows */}
         <div className={cn("pointer-events-none absolute -left-1 -top-1 h-20 w-20 rounded-tl-3xl", getCornerGlowClasses(appearance.cornerGlow, "tl"))} />
         <div className={cn("pointer-events-none absolute -bottom-1 -right-1 h-20 w-20 rounded-br-3xl", getCornerGlowClasses(appearance.cornerGlow, "br"))} />

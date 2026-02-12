@@ -229,6 +229,27 @@
   100% { box-shadow: 0 0 3px rgba(255, 215, 0, 0.3), 0 0 6px rgba(255, 215, 0, 0.15); }
 }
 
+/* Energy preset pulse effects */
+@keyframes energy-demonic-pulse {
+  0%, 100% { box-shadow: inset 0 0 30px rgba(220, 38, 38, 0.03), 0 0 4px rgba(220, 38, 38, 0.08); }
+  50% { box-shadow: inset 0 0 50px rgba(220, 38, 38, 0.05), 0 0 8px rgba(220, 38, 38, 0.12); }
+}
+
+@keyframes energy-cursed-pulse {
+  0%, 100% { box-shadow: inset 0 0 30px rgba(139, 92, 246, 0.03), 0 0 4px rgba(139, 92, 246, 0.08); }
+  50% { box-shadow: inset 0 0 50px rgba(139, 92, 246, 0.05), 0 0 8px rgba(139, 92, 246, 0.12); }
+}
+
+@keyframes energy-mana-pulse {
+  0%, 100% { box-shadow: inset 0 0 30px rgba(59, 130, 246, 0.03), 0 0 4px rgba(59, 130, 246, 0.08); }
+  50% { box-shadow: inset 0 0 50px rgba(59, 130, 246, 0.05), 0 0 8px rgba(59, 130, 246, 0.12); }
+}
+
+@keyframes energy-ether-pulse {
+  0%, 100% { box-shadow: inset 0 0 30px rgba(251, 191, 36, 0.03), 0 0 4px rgba(251, 191, 36, 0.08); }
+  50% { box-shadow: inset 0 0 50px rgba(251, 191, 36, 0.05), 0 0 8px rgba(251, 191, 36, 0.12); }
+}
+
 /* Ability rank highlight effects */
 @keyframes rank-s-plus-glow {
   0% { box-shadow: 0 0 4px rgba(234, 179, 8, 0.3), 0 0 8px rgba(234, 179, 8, 0.15); }
