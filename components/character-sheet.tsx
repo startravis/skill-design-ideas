@@ -139,10 +139,10 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
   }, [attributes.potente, characterLevel])
 
   // Auto-calculate Mental bar maxes from Mentalidade (esperteza)
-  // Leve = esperteza * 3, Moderada = leve * 2, Severa = moderada * 2
+  // Leve = esperteza * 10 (at level >= 10) or esperteza * 3 (below level 10), Moderada = leve * 2, Severa = moderada * 2
   useEffect(() => {
     const esperteza = attributes.esperteza
-    const leveMax = esperteza * 3
+    const leveMax = characterLevel >= 10 ? esperteza * 10 : esperteza * 3
     const moderadaMax = leveMax * 2
     const severaMax = moderadaMax * 2
     setMentalBars((prev) => ({
@@ -151,7 +151,7 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
       severa: { current: Math.min(prev.severa.current, severaMax), max: severaMax },
       extra: prev.extra,
     }))
-  }, [attributes.esperteza])
+  }, [attributes.esperteza, characterLevel])
 
   // Cursed Energy (toggleable)
   const [cursedEnergy, setCursedEnergy] = useState(75)

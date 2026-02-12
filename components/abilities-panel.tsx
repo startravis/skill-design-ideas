@@ -64,6 +64,7 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
   const [showForm, setShowForm] = useState(false)
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null)
   const [rankUpId, setRankUpId] = useState<string | null>(null)
+  const [categoryFilter, setCategoryFilter] = useState<"all" | AbilityCategory>("all")
   const { play } = useSound()
 
   const addAbility = useCallback(() => {
@@ -176,10 +177,28 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
     { key: "nenhuma", abilities: otherAbilities },
   ]
 
+  function getRankHighlight(rank: AbilityRank): { className: string; style?: React.CSSProperties } {
+    switch (rank) {
+      case "S+":
+        return { className: "border-yellow-500/50 bg-yellow-500/10 ring-1 ring-yellow-500/20", style: { animation: "rank-s-plus-glow 2.5s ease-in-out infinite" } }
+      case "S":
+        return { className: "border-red-500/40 bg-red-500/8 ring-1 ring-red-500/15", style: { animation: "rank-s-glow 2.5s ease-in-out infinite" } }
+      case "A":
+        return { className: "border-orange-500/35 bg-orange-500/8", style: { animation: "rank-a-glow 3s ease-in-out infinite" } }
+      case "B":
+        return { className: "border-purple-500/30 bg-purple-500/8" }
+      case "C":
+        return { className: "border-indigo-500/25 bg-indigo-500/6" }
+      default:
+        return { className: "" }
+    }
+  }
+
   const renderAbilityCard = (ability: Ability) => {
     const rank = ability.rank ?? "F"
     const rankColor = RANK_COLORS[rank]
     const currentRankIdx = ABILITY_RANKS.indexOf(rank)
+    const rankHighlight = getRankHighlight(rank)
 
     return (
       <div
@@ -189,9 +208,11 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
           ability.type === "passive"
             ? "border-cyan-500/20 bg-cyan-500/5"
             : "border-orange-500/20 bg-orange-500/5",
+          rankHighlight.className,
           recentlyAdded === ability.id && "[animation:item-appear_0.5s_ease-out]",
           rankUpId === ability.id && "[animation:heal-flash_0.5s_ease-out]"
         )}
+        style={rankHighlight.style}
       >
         {editingId === ability.id ? (
           /* Edit mode */
@@ -507,13 +528,73 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
           isExpanded ? "mt-4 max-h-[6000px] opacity-100" : "max-h-0 opacity-0"
         )}
       >
+        {/* Category filter tabs */}
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => { setCategoryFilter("all"); play("click") }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all",
+              categoryFilter === "all"
+                ? "border-amber-500/40 bg-amber-500/20 text-amber-300"
+                : "border-border/30 bg-secondary/30 text-muted-foreground hover:bg-secondary/50"
+            )}
+          >
+            <Zap className="h-3 w-3" />
+            Todas
+            <span className="ml-0.5 rounded bg-secondary/40 px-1 py-0.5 text-[9px] font-bold">{abilities.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setCategoryFilter("principal"); play("click") }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all",
+              categoryFilter === "principal"
+                ? "border-yellow-500/40 bg-yellow-500/20 text-yellow-300"
+                : "border-border/30 bg-secondary/30 text-muted-foreground hover:bg-secondary/50"
+            )}
+          >
+            <Crown className="h-3 w-3" />
+            Principais
+            <span className="ml-0.5 rounded bg-secondary/40 px-1 py-0.5 text-[9px] font-bold">{principalAbilities.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setCategoryFilter("por_turno"); play("click") }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all",
+              categoryFilter === "por_turno"
+                ? "border-violet-500/40 bg-violet-500/20 text-violet-300"
+                : "border-border/30 bg-secondary/30 text-muted-foreground hover:bg-secondary/50"
+            )}
+          >
+            <Timer className="h-3 w-3" />
+            Por Turno
+            <span className="ml-0.5 rounded bg-secondary/40 px-1 py-0.5 text-[9px] font-bold">{porTurnoAbilities.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setCategoryFilter("nenhuma"); play("click") }}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all",
+              categoryFilter === "nenhuma"
+                ? "border-amber-500/40 bg-amber-500/20 text-amber-300"
+                : "border-border/30 bg-secondary/30 text-muted-foreground hover:bg-secondary/50"
+            )}
+          >
+            <Eye className="h-3 w-3" />
+            Outras
+            <span className="ml-0.5 rounded bg-secondary/40 px-1 py-0.5 text-[9px] font-bold">{otherAbilities.length}</span>
+          </button>
+        </div>
+
         {/* Grouped ability sections */}
         {abilities.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-6 text-center">
             <Zap className="h-8 w-8 text-muted-foreground/20" />
             <p className="text-xs text-muted-foreground/50">Nenhuma habilidade adicionada</p>
           </div>
-        ) : (
+        ) : categoryFilter === "all" ? (
           <div className="space-y-4">
             {groupedAbilities.map(({ key, abilities: groupAbilities }) => {
               if (groupAbilities.length === 0) return null
@@ -539,6 +620,19 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                 </div>
               )
             })}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {(() => {
+              const filtered = abilities.filter((a) => (a.category ?? "nenhuma") === categoryFilter)
+              if (filtered.length === 0) return (
+                <div className="flex flex-col items-center gap-2 py-6 text-center">
+                  <Zap className="h-8 w-8 text-muted-foreground/20" />
+                  <p className="text-xs text-muted-foreground/50">Nenhuma habilidade nesta categoria</p>
+                </div>
+              )
+              return filtered.map(renderAbilityCard)
+            })()}
           </div>
         )}
 
