@@ -343,7 +343,7 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                 type="text"
                 value={editCooldown}
                 onChange={(e) => setEditCooldown(e.target.value)}
-                placeholder="Cooldown (ex: 2 turnos)"
+                placeholder="Cooldown"
                 className="flex-1 rounded-lg border border-amber-500/20 bg-secondary/50 px-2 py-1 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40"
               />
             </div>
@@ -738,7 +738,7 @@ export function AbilitiesPanel({ abilities, onAbilitiesChange }: AbilitiesPanelP
                 type="text"
                 value={newCooldown}
                 onChange={(e) => setNewCooldown(e.target.value)}
-                placeholder="Cooldown (ex: 2 turnos)"
+                placeholder="Cooldown"
                 className="flex-1 rounded-lg border border-amber-500/20 bg-secondary/50 px-2 py-1.5 text-xs font-bold text-foreground outline-none placeholder:text-muted-foreground/40 focus:ring-1 focus:ring-amber-500/30"
               />
             </div>

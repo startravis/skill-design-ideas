@@ -10,6 +10,7 @@ import { InventoryPanel, type InventoryItem } from "./inventory-panel"
 import { NotesPanel } from "./notes-panel"
 import { ClassEffectBadge, type ClassEffect } from "./class-effect-badge"
 import { AvatarEditor } from "./avatar-editor"
+import { SheetAppearancePanel, type SheetAppearance, defaultAppearance, getCardClasses, getNeonBorderColor, getCornerGlowClasses, getHeaderClasses, getAvatarBorderColor } from "./sheet-appearance-panel"
 import { RotateCcw, Sparkles, Camera, UserCircle2, Dna, Save, ChevronDown, ChevronUp, Trash2, Plus } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -68,6 +69,7 @@ export interface CharacterSaveData {
   evolutionsActive: boolean
   evolutions: EvolutionData[]
   activeEvolution: string | null
+  appearance?: SheetAppearance
 }
 
 export interface CharacterSheetHandle {
@@ -185,6 +187,7 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
   const [evoExpanded, setEvoExpanded] = useState(false)
 
   const [isResetting, setIsResetting] = useState(false)
+  const [appearance, setAppearance] = useState<SheetAppearance>({ ...defaultAppearance })
 
   // Expose getData/loadData for save/load system
   useImperativeHandle(ref, () => ({
@@ -216,6 +219,7 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
       evolutionsActive,
       evolutions: JSON.parse(JSON.stringify(evolutions)),
       activeEvolution,
+      appearance,
     }),
     loadData: (data: CharacterSaveData) => {
       setName(data.name ?? "")
@@ -244,6 +248,7 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
       setEvolutionsActive(data.evolutionsActive ?? false)
       setEvolutions(data.evolutions ?? [])
       setActiveEvolution(data.activeEvolution ?? null)
+      setAppearance(data.appearance ?? { ...defaultAppearance })
     },
   }))
 
@@ -374,22 +379,27 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
 
       <div
         className={cn(
-          "relative rounded-3xl border border-border/50 bg-card/80 p-4 backdrop-blur-sm transition-all duration-500 md:p-6",
+          "relative p-4 transition-all duration-500 md:p-6",
+          getCardClasses(appearance),
+          appearance.cardStyle === "neon" && getNeonBorderColor(appearance.accentColor),
           isResetting && "scale-[0.98] opacity-80"
         )}
         style={{ animation: `slide-in 0.6s ease-out ${initialDelay}ms both` }}
       >
         {/* Decorative corner glows */}
-        <div className="pointer-events-none absolute -left-1 -top-1 h-20 w-20 rounded-tl-3xl bg-gradient-to-br from-rose-500/10 to-transparent" />
-        <div className="pointer-events-none absolute -bottom-1 -right-1 h-20 w-20 rounded-br-3xl bg-gradient-to-tl from-teal-500/10 to-transparent" />
+        <div className={cn("pointer-events-none absolute -left-1 -top-1 h-20 w-20 rounded-tl-3xl", getCornerGlowClasses(appearance.cornerGlow, "tl"))} />
+        <div className={cn("pointer-events-none absolute -bottom-1 -right-1 h-20 w-20 rounded-br-3xl", getCornerGlowClasses(appearance.cornerGlow, "br"))} />
 
         {/* Character header */}
-        <div className="relative z-10 mb-5 flex items-center gap-4">
+        <div className={getHeaderClasses(appearance)}>
           {/* Avatar */}
           <button
             type="button"
             onClick={handleAvatarClick}
-            className="group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-border/50 bg-secondary/50 transition-all hover:border-rose-500/40 hover:shadow-lg hover:shadow-rose-500/10"
+            className={cn(
+              "group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-border/50 bg-secondary/50 transition-all hover:shadow-lg",
+              getAvatarBorderColor(appearance.accentColor)
+            )}
           >
             {avatar ? (
               <img
@@ -659,6 +669,11 @@ export const CharacterSheet = forwardRef<CharacterSheetHandle, CharacterSheetPro
             onNotesChange={setNotes}
             onBackstoryChange={setBackstory}
           />
+        </div>
+
+        {/* Sheet Appearance Customization */}
+        <div className="mt-4">
+          <SheetAppearancePanel appearance={appearance} onAppearanceChange={setAppearance} />
         </div>
       </div>
     </>
